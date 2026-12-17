@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教員データ登録</title>
+  <style>
+    body {
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      background-color: #f5f7fa;
+      margin: 0;
+      padding: 32px 16px;
+      color: #222;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 28px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 22px;
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 8px;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #1d4ed8;
+    }
+    .message {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 6px;
+      display: none;
+      font-size: 14px;
+    }
+    .message.success {
+      display: block;
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .message.error {
+      display: block;
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    h2 {
+      margin-top: 32px;
+      font-size: 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>教員データ登録</h1>
+    <form id="teacher-form">
+      <div class="field">
+        <label for="login_id">ログインID（必須・50文字以内）</label>
+        <input id="login_id" name="login_id" type="text" maxlength="50" required placeholder="例: teacher01" />
+      </div>
+      <div class="field">
+        <label for="email">メールアドレス（必須）</label>
+        <input id="email" name="email" type="email" maxlength="255" required placeholder="例: yamada@example.ac.jp" />
+      </div>
+      <div class="field">
+        <label for="phone_number">電話番号（必須・20文字以内）</label>
+        <input id="phone_number" name="phone_number" type="tel" maxlength="20" required placeholder="例: 090-1234-5678" />
+      </div>
+      <div class="field">
+        <label for="teacher_name">氏名（必須・100文字以内）</label>
+        <input id="teacher_name" name="teacher_name" type="text" maxlength="100" required placeholder="例: 山田 太郎" />
+      </div>
+      <div class="field">
+        <label for="password">パスワード（必須・4文字以上）</label>
+        <input id="password" name="password" type="password" minlength="4" maxlength="128" required />
+      </div>
+      <button type="submit">登録する</button>
+    </form>
+
+    <div id="message" class="message"></div>
+
+    <h2>登録済み教員一覧</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>ログインID</th>
+          <th>氏名</th>
+          <th>メールアドレス</th>
+          <th>電話番号</th>
+        </tr>
+      </thead>
+      <tbody id="teacher-list"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById("teacher-form");
+    const messageEl = document.getElementById("message");
+    const listEl = document.getElementById("teacher-list");
+
+    function showMessage(text, type) {
+      messageEl.textContent = text;
+      messageEl.className = "message " + type;
+    }
+
+    async function loadTeachers() {
+      const res = await fetch("/teachers");
+      if (!res.ok) return;
+      const teachers = await res.json();
+      listEl.innerHTML = "";
+      for (const t of teachers) {
+        const tr = document.createElement("tr");
+        for (const val of [t.teacher_id, t.login_id, t.teacher_name, t.email, t.phone_number]) {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        }
+        listEl.appendChild(tr);
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = {
+        login_id: form.login_id.value,
+        email: form.email.value,
+        phone_number: form.phone_number.value,
+        teacher_name: form.teacher_name.value,
+        password: form.password.value,
+      };
+
+      const res = await fetch("/teachers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        showMessage(`登録しました！（教員ID: ${data.teacher_id} / 氏名: ${data.teacher_name}）`, "success");
+        form.reset();
+        loadTeachers();
+      } else {
+        const msg = Array.isArray(data.detail)
+          ? data.detail.map((d) => d.msg).join(" / ")
+          : data.detail || "登録に失敗しました";
+        showMessage("エラー: " + msg, "error");
+      }
+    });
+
+    loadTeachers();
+  </script>
+</body>
+</html>

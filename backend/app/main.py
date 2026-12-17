@@ -3,8 +3,11 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from .database import get_db
+from .routers import teachers
 
 app = FastAPI(title="就活サポートAPI")
+
+app.include_router(teachers.router)
 
 
 @app.get("/")
