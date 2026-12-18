@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教員向け 進捗ダッシュボード</title>
+  <style>
+    body {
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      background-color: #f1f5f9;
+      margin: 0;
+      padding: 24px 16px;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #0f172a;
+    }
+    .nav-links a {
+      display: inline-block;
+      padding: 8px 14px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: #334155;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-links a:hover {
+      background: #e2e8f0;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #fff;
+      padding: 16px 20px;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border-left: 4px solid #2563eb;
+    }
+    .card.green { border-left-color: #16a34a; }
+    .card.blue { border-left-color: #0284c7; }
+    .card.red { border-left-color: #dc2626; }
+    .card-label {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .card-value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .panel {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    select, input[type="text"] {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #b91c1c;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    th {
+      background-color: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+    }
+    tr.alert-row {
+      background-color: #fef2f2;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-offer { background: #dcfce7; color: #166534; }
+    .badge-active { background: #dbeafe; color: #1e40af; }
+    .badge-alert { background: #fee2e2; color: #991b1b; }
+    .detail-btn {
+      display: inline-block;
+      padding: 6px 12px;
+      background: #0f766e;
+      color: #fff;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .detail-btn:hover {
+      background: #115e59;
+    }
+    .empty-msg {
+      text-align: center;
+      padding: 32px;
+      color: #64748b;
+    }
+    .demo-bar {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .demo-btn {
+      padding: 7px 14px;
+      background: #475569;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .demo-btn:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>教員向け 進捗ダッシュボード</h1>
+      <div class="nav-links">
+        <a href="/teachers/new">＋ 教員データ登録へ</a>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card">
+        <div class="card-label">表示中の学生数</div>
+        <div class="card-value" id="sum-total">0</div>
+      </div>
+      <div class="card green">
+        <div class="card-label">内定獲得者</div>
+        <div class="card-value" id="sum-offer">0</div>
+      </div>
+      <div class="card blue">
+        <div class="card-label">活動中</div>
+        <div class="card-value" id="sum-active">0</div>
+      </div>
+      <div class="card red">
+        <div class="card-label">要フォロー（停滞・未応募）</div>
+        <div class="card-value" id="sum-follow">0</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="filters">
+        <label>
+          クラス：
+          <select id="class-filter">
+            <option value="">すべてのクラス</option>
+          </select>
+        </label>
+        <input type="text" id="search-input" placeholder="学籍番号・氏名で検索..." />
+        <label class="checkbox-label">
+          <input type="checkbox" id="follow-only" />
+          要フォローのみ表示
+        </label>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>学籍番号</th>
+            <th>氏名</th>
+            <th>クラス</th>
+            <th>担任</th>
+            <th>活動状況</th>
+            <th>応募社数</th>
+            <th>内定社数</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="student-tbody"></tbody>
+      </table>
+      <div id="empty-msg" class="empty-msg" style="display: none;">
+        該当する学生データがありません。
+      </div>
+
+      <div class="demo-bar">
+        <button type="button" class="demo-btn" id="seed-btn">テスト用サンプルデータを投入（データ0件時）</button>
+        <span id="demo-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const classFilter = document.getElementById("class-filter");
+    const searchInput = document.getElementById("search-input");
+    const followOnly = document.getElementById("follow-only");
+    const tbody = document.getElementById("student-tbody");
+    const emptyMsg = document.getElementById("empty-msg");
+    const seedBtn = document.getElementById("seed-btn");
+    const demoStatus = document.getElementById("demo-status");
+
+    let allStudents = [];
+
+    async function loadClasses() {
+      const res = await fetch("/teachers/dashboard/classes");
+      if (!res.ok) return;
+      const classes = await res.json();
+      classFilter.innerHTML = '<option value="">すべてのクラス</option>';
+      for (const c of classes) {
+        const opt = document.createElement("option");
+        opt.value = c.class_id;
+        opt.textContent = `${c.class_name}（担任: ${c.teacher_name}）`;
+        classFilter.appendChild(opt);
+      }
+    }
+
+    async function loadStudents() {
+      const classId = classFilter.value;
+      const url = classId
+        ? `/teachers/dashboard/students?class_id=${encodeURIComponent(classId)}`
+        : "/teachers/dashboard/students";
+      const res = await fetch(url);
+      if (!res.ok) return;
+      allStudents = await res.json();
+      renderTable();
+    }
+
+    function getBadgeClass(status) {
+      if (status === "内定獲得") return "badge badge-offer";
+      if (status === "活動中") return "badge badge-active";
+      return "badge badge-alert";
+    }
+
+    function renderTable() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const onlyFollow = followOnly.checked;
+
+      const filtered = allStudents.filter((s) => {
+        if (onlyFollow && !s.needs_follow) return false;
+        if (keyword) {
+          const hitId = s.student_id.toLowerCase().includes(keyword);
+          const hitName = s.student_name.toLowerCase().includes(keyword);
+          if (!hitId && !hitName) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("sum-total").textContent = filtered.length;
+      document.getElementById("sum-offer").textContent = filtered.filter((s) => s.offer_count > 0).length;
+      document.getElementById("sum-active").textContent = filtered.filter((s) => s.activity_status === "活動中").length;
+      document.getElementById("sum-follow").textContent = filtered.filter((s) => s.needs_follow).length;
+
+      tbody.innerHTML = "";
+      if (filtered.length === 0) {
+        emptyMsg.style.display = "block";
+        return;
+      }
+      emptyMsg.style.display = "none";
+
+      for (const s of filtered) {
+        const tr = document.createElement("tr");
+        if (s.needs_follow) {
+          tr.className = "alert-row";
+        }
+
+        const cols = [
+          s.student_id,
+          s.student_name,
+          s.class_name,
+          s.teacher_name,
+        ];
+        for (const text of cols) {
+          const td = document.createElement("td");
+          td.textContent = text;
+          tr.appendChild(td);
+        }
+
+        const statusTd = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = getBadgeClass(s.activity_status);
+        badge.textContent = s.activity_status;
+        statusTd.appendChild(badge);
+        tr.appendChild(statusTd);
+
+        const appTd = document.createElement("td");
+        appTd.textContent = `${s.application_count} 社`;
+        tr.appendChild(appTd);
+
+        const offerTd = document.createElement("td");
+        offerTd.textContent = `${s.offer_count} 社`;
+        tr.appendChild(offerTd);
+
+        const actionTd = document.createElement("td");
+        const link = document.createElement("a");
+        link.className = "detail-btn";
+        link.href = `/teachers/students/${encodeURIComponent(s.student_id)}`;
+        link.textContent = "詳細・指導記録";
+        actionTd.appendChild(link);
+        tr.appendChild(actionTd);
+
+        tbody.appendChild(tr);
+      }
+    }
+
+    classFilter.addEventListener("change", loadStudents);
+    searchInput.addEventListener("input", renderTable);
+    followOnly.addEventListener("change", renderTable);
+
+    seedBtn.addEventListener("click", async () => {
+      const res = await fetch("/teachers/dashboard/seed-demo", { method: "POST" });
+      const data = await res.json();
+      demoStatus.textContent = data.message || "";
+      await loadClasses();
+      await loadStudents();
+    });
+
+    loadClasses();
+    loadStudents();
+  </script>
+</body>
+</html>

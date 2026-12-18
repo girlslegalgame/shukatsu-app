@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学生詳細・指導記録</title>
+  <style>
+    body {
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      background-color: #f1f5f9;
+      margin: 0;
+      padding: 24px 16px;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .back-link {
+      display: inline-block;
+      padding: 8px 14px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: #334155;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .back-link:hover {
+      background: #e2e8f0;
+    }
+    .panel {
+      background: #fff;
+      padding: 22px 24px;
+      border-radius: 10px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      color: #0f172a;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      border-left: 4px solid #0f766e;
+      padding-left: 10px;
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px 18px;
+      font-size: 14px;
+    }
+    .profile-item span {
+      color: #64748b;
+      display: block;
+      font-size: 12px;
+    }
+    .profile-item strong {
+      font-size: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f8fafc;
+      color: #475569;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-offer { background: #dcfce7; color: #166534; }
+    .badge-active { background: #dbeafe; color: #1e40af; }
+    .badge-entry { background: #fef9c3; color: #854d0e; }
+    .badge-ng { background: #fee2e2; color: #991b1b; }
+    .badge-decline { background: #e2e8f0; color: #475569; }
+    .empty {
+      color: #64748b;
+      font-size: 14px;
+      padding: 10px 0;
+    }
+    .resume-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .form-row {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    .save-btn {
+      padding: 10px 20px;
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .save-btn:hover {
+      background: #115e59;
+    }
+    .msg {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .msg.ok { color: #166534; }
+    .msg.err { color: #991b1b; }
+    .memo-list {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .memo-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0f766e;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .memo-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+    .memo-body {
+      font-size: 14px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+    .del-btn {
+      background: transparent;
+      border: 1px solid #fca5a5;
+      color: #b91c1c;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .del-btn:hover {
+      background: #fee2e2;
+    }
+    .interview-note {
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="/teachers/dashboard">← 進捗ダッシュボードに戻る</a>
+    </div>
+
+    <div class="panel">
+      <h1 id="student-title">学生詳細</h1>
+      <div class="profile-grid" id="profile-grid"></div>
+    </div>
+
+    <div class="panel">
+      <h2>応募企業・選考状況一覧</h2>
+      <div id="apps-area"></div>
+    </div>
+
+    <div class="panel">
+      <h2>履歴書情報</h2>
+      <div id="resumes-area"></div>
+    </div>
+
+    <div class="panel">
+      <h2>教員からの指導メモ（履歴書添削・面談記録）</h2>
+      <form id="memo-form">
+        <div class="form-row">
+          <label for="teacher_id">記入する教員</label>
+          <select id="teacher_id" required></select>
+        </div>
+        <div class="form-row">
+          <label for="memo_content">指導メモ内容</label>
+          <textarea id="memo_content" required placeholder="例：自己PRの結論を最初に書くとさらに良くなります。次回面談は来週火曜日。"></textarea>
+        </div>
+        <button type="submit" class="save-btn">指導メモを保存</button>
+        <div id="memo-msg" class="msg"></div>
+      </form>
+
+      <div class="memo-list" id="memo-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const studentId = decodeURIComponent(
+      window.location.pathname.split("/").filter(Boolean).pop()
+    );
+
+    const profileGrid = document.getElementById("profile-grid");
+    const appsArea = document.getElementById("apps-area");
+    const resumesArea = document.getElementById("resumes-area");
+    const teacherSelect = document.getElementById("teacher_id");
+    const memoForm = document.getElementById("memo-form");
+    const memoContent = document.getElementById("memo_content");
+    const memoMsg = document.getElementById("memo-msg");
+    const memoList = document.getElementById("memo-list");
+
+    function getStatusBadgeClass(status) {
+      if (status === "内定") return "badge badge-offer";
+      if (status === "選考中") return "badge badge-active";
+      if (status === "エントリー済") return "badge badge-entry";
+      if (status === "不合格") return "badge badge-ng";
+      return "badge badge-decline";
+    }
+
+    function formatDateTime(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString("ja-JP");
+    }
+
+    function renderProfile(data) {
+      document.getElementById("student-title").textContent =
+        `${data.student_name}（${data.student_id}）の学生詳細`;
+
+      const items = [
+        ["学籍番号", data.student_id],
+        ["氏名", data.student_name],
+        ["所属", `${data.faculty_name} / ${data.department_name} / ${data.class_name}`],
+        ["担任教員", data.teacher_name],
+        ["入学年月", data.enrollment_date],
+        ["卒業予定年月", data.expected_graduation_date],
+      ];
+      profileGrid.innerHTML = "";
+      for (const [label, val] of items) {
+        const div = document.createElement("div");
+        div.className = "profile-item";
+        const span = document.createElement("span");
+        span.textContent = label;
+        const strong = document.createElement("strong");
+        strong.textContent = val;
+        div.appendChild(span);
+        div.appendChild(strong);
+        profileGrid.appendChild(div);
+      }
+    }
+
+    function renderApplications(apps) {
+      appsArea.innerHTML = "";
+      if (apps.length === 0) {
+        const p = document.createElement("div");
+        p.className = "empty";
+        p.textContent = "まだ応募企業がありません（要フォロー対象）";
+        appsArea.appendChild(p);
+        return;
+      }
+
+      const table = document.createElement("table");
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>企業名</th>
+            <th>職種</th>
+            <th>応募種類</th>
+            <th>状況</th>
+            <th>所在地 / 面接記録</th>
+          </tr>
+        </thead>
+      `;
+      const tbody = document.createElement("tbody");
+      for (const a of apps) {
+        const tr = document.createElement("tr");
+
+        const tdComp = document.createElement("td");
+        tdComp.textContent = a.company_name;
+        tr.appendChild(tdComp);
+
+        const tdJob = document.createElement("td");
+        tdJob.textContent = a.job_name;
+        tr.appendChild(tdJob);
+
+        const tdType = document.createElement("td");
+        tdType.textContent = a.application_type;
+        tr.appendChild(tdType);
+
+        const tdStatus = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = getStatusBadgeClass(a.status);
+        badge.textContent = a.status;
+        tdStatus.appendChild(badge);
+        tr.appendChild(tdStatus);
+
+        const tdExtra = document.createElement("td");
+        const loc = document.createElement("div");
+        loc.textContent = a.location;
+        tdExtra.appendChild(loc);
+        for (const iv of a.interviews) {
+          const note = document.createElement("div");
+          note.className = "interview-note";
+          note.textContent = `${iv.interview_date} [${iv.selection_stage}] ${iv.reflection_memo || ""}`;
+          tdExtra.appendChild(note);
+        }
+        tr.appendChild(tdExtra);
+
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      appsArea.appendChild(table);
+    }
+
+    function renderResumes(resumes) {
+      resumesArea.innerHTML = "";
+      if (resumes.length === 0) {
+        const p = document.createElement("div");
+        p.className = "empty";
+        p.textContent = "履歴書はまだ登録されていません。";
+        resumesArea.appendChild(p);
+        return;
+      }
+      for (const r of resumes) {
+        const box = document.createElement("div");
+        box.className = "resume-box";
+        box.textContent =
+          `更新日: ${r.updated_date}\n` +
+          `【自己PR】\n${r.self_pr || "（未記入）"}\n\n` +
+          `【本人希望欄】\n${r.personal_requests || "（未記入）"}`;
+        resumesArea.appendChild(box);
+      }
+    }
+
+    function renderMemos(memos) {
+      memoList.innerHTML = "";
+      if (memos.length === 0) {
+        const p = document.createElement("div");
+        p.className = "empty";
+        p.textContent = "まだ指導メモはありません。";
+        memoList.appendChild(p);
+        return;
+      }
+      for (const m of memos) {
+        const card = document.createElement("div");
+        card.className = "memo-card";
+
+        const meta = document.createElement("div");
+        meta.className = "memo-meta";
+
+        const info = document.createElement("span");
+        info.textContent = `担当: ${m.teacher_name} ／ ${formatDateTime(m.created_at)}`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-btn";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", async () => {
+          const res = await fetch(`/teachers/memos/${m.memo_id}`, { method: "DELETE" });
+          if (res.ok) {
+            loadDetail();
+          }
+        });
+
+        meta.appendChild(info);
+        meta.appendChild(delBtn);
+
+        const body = document.createElement("div");
+        body.className = "memo-body";
+        body.textContent = m.memo_content;
+
+        card.appendChild(meta);
+        card.appendChild(body);
+        memoList.appendChild(card);
+      }
+    }
+
+    async function loadDetail() {
+      const res = await fetch(`/teachers/students/${encodeURIComponent(studentId)}/detail`);
+      if (!res.ok) {
+        document.getElementById("student-title").textContent = "学生が見つかりません";
+        return;
+      }
+      const data = await res.json();
+
+      renderProfile(data);
+      renderApplications(data.applications);
+      renderResumes(data.resumes);
+      renderMemos(data.memos);
+
+      const prevSelected = teacherSelect.value;
+      teacherSelect.innerHTML = "";
+      for (const t of data.teachers) {
+        const opt = document.createElement("option");
+        opt.value = t.teacher_id;
+        opt.textContent = `${t.teacher_name}（${t.login_id}）`;
+        teacherSelect.appendChild(opt);
+      }
+      if (prevSelected) {
+        teacherSelect.value = prevSelected;
+      }
+    }
+
+    memoForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      memoMsg.textContent = "";
+      const res = await fetch(`/teachers/students/${encodeURIComponent(studentId)}/memos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          teacher_id: Number(teacherSelect.value),
+          memo_content: memoContent.value,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        memoContent.value = "";
+        memoMsg.className = "msg ok";
+        memoMsg.textContent = "指導メモを保存しました！";
+        loadDetail();
+      } else {
+        memoMsg.className = "msg err";
+        memoMsg.textContent = data.detail || "保存に失敗しました";
+      }
+    });
+
+    loadDetail();
+  </script>
+</body>
+</html>

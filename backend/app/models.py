@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Date, Enum, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, Date, DateTime, Enum, ForeignKey, Integer, String, Text
 
 from .database import Base
 
@@ -168,3 +168,14 @@ class InterviewRecord(Base):
     selection_stage = Column(String(100), nullable=False, comment="選考段階")
     questions = Column(Text, nullable=True, comment="質問内容")
     reflection_memo = Column(Text, nullable=True, comment="振り返りメモ")
+
+
+# 16. 指導メモテーブル
+class GuidanceMemo(Base):
+    __tablename__ = "GUIDANCE_MEMO"
+
+    memo_id = Column(Integer, primary_key=True, autoincrement=True, comment="メモID")
+    student_id = Column(String(20), ForeignKey("STUDENT.student_id"), nullable=False, comment="学籍番号")
+    teacher_id = Column(Integer, ForeignKey("TEACHER.teacher_id"), nullable=False, comment="教員ID")
+    memo_content = Column(Text, nullable=False, comment="指導メモ内容")
+    created_at = Column(DateTime, nullable=False, comment="作成日時")
